@@ -42,21 +42,18 @@ struct ChatView: View {
                         }
                     }
                 }
-
                 if let errorText {
                     Text(errorText).font(.footnote).foregroundStyle(.orange).padding(.horizontal)
                 }
-
                 HStack(spacing: 10) {
                     TextField("Nhắn tin với Nova AI…", text: $draft, axis: .vertical)
-                        .lineLimit(1...4)
-                        .padding(11)
+                        .lineLimit(1...4).padding(11)
                         .background(Color.gray.opacity(0.12))
                         .clipShape(RoundedRectangle(cornerRadius: 18))
                         .onSubmit(send)
                     Button(action: send) {
-                        Image(systemName: "arrow.up")
-                            .font(.headline).frame(width: 44, height: 44)
+                        Image(systemName: "arrow.up").font(.headline)
+                            .frame(width: 44, height: 44)
                             .background(Color.cyan).foregroundStyle(.black).clipShape(Circle())
                     }
                     .disabled(isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -64,11 +61,13 @@ struct ChatView: View {
             }
             .navigationTitle("Nova AI")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Cuộc trò chuyện mới", systemImage: "square.and.pencil") {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: {
                         messages.removeAll()
                         errorText = nil
                         persist()
+                    }) {
+                        Label("Cuộc trò chuyện mới", systemImage: "square.and.pencil")
                     }
                 }
             }
@@ -94,7 +93,6 @@ struct ChatView: View {
         persist()
         isSending = true
         errorText = nil
-
         Task {
             do {
                 let reply = try await AIService.shared.send(text, history: messages)
