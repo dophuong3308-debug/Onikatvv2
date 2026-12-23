@@ -18,11 +18,14 @@ struct LibraryView: View {
         NavigationStack {
             Group {
                 if files.isEmpty {
-                    ContentUnavailableView(
-                        "Thư viện đang trống",
-                        systemImage: "folder.badge.plus",
-                        description: Text("Nhập ảnh, video hoặc tài liệu để lưu trong ứng dụng.")
-                    )
+                    VStack(spacing: 12) {
+                        Image(systemName: "folder.badge.plus")
+                            .font(.system(size: 48)).foregroundStyle(.secondary)
+                        Text("Thư viện đang trống").font(.headline)
+                        Text("Nhập ảnh, video hoặc tài liệu để lưu trong ứng dụng.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }.padding()
                 } else {
                     List {
                         ForEach(files, id: \.lastPathComponent) { url in
@@ -38,8 +41,7 @@ struct LibraryView: View {
                                             saveToPhotos(url)
                                         } label: {
                                             Label("Lưu vào Ảnh", systemImage: "photo.badge.arrow.down")
-                                        }
-                                        .disabled(isWorking)
+                                        }.disabled(isWorking)
                                     }
                                     Spacer()
                                     Button(role: .destructive) {
@@ -47,8 +49,7 @@ struct LibraryView: View {
                                     } label: {
                                         Image(systemName: "trash")
                                     }
-                                }
-                                .font(.caption)
+                                }.font(.caption)
                             }.padding(.vertical, 5)
                         }
                     }
@@ -56,10 +57,8 @@ struct LibraryView: View {
             }
             .navigationTitle("Thư viện")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showImporter = true
-                    } label: {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { showImporter = true }) {
                         Label("Thêm", systemImage: "plus")
                     }
                 }
@@ -86,8 +85,7 @@ struct LibraryView: View {
         do {
             try FileManager.default.createDirectory(at: libraryFolder, withIntermediateDirectories: true)
             files = try FileManager.default.contentsOfDirectory(
-                at: libraryFolder,
-                includingPropertiesForKeys: [.isRegularFileKey],
+                at: libraryFolder, includingPropertiesForKeys: [.isRegularFileKey],
                 options: [.skipsHiddenFiles]
             ).sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
         } catch {
@@ -102,8 +100,7 @@ struct LibraryView: View {
             for source in urls {
                 let access = source.startAccessingSecurityScopedResource()
                 defer { if access { source.stopAccessingSecurityScopedResource() } }
-                let destination = uniqueDestination(for: source.lastPathComponent)
-                try FileManager.default.copyItem(at: source, to: destination)
+                try FileManager.default.copyItem(at: source, to: uniqueDestination(for: source.lastPathComponent))
             }
             refresh()
         } catch {
