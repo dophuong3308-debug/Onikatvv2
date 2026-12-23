@@ -5,7 +5,9 @@ Nova AI is a SwiftUI iOS application project for iOS 16 and later.
 ## Included functionality
 
 - Persistent text conversation history on the device.
-- HTTPS AI backend client with endpoint configured in Settings.
+- Three selectable AI tiers: Nova Standard, Nova Astra and Nova Astra Ultra.
+- No in-app subscription, paywall or paid model lock; access is designed to remain free without a time limit.
+- HTTPS AI backend client sends the selected model identifier with each request.
 - Speech recognition and system text-to-speech using Apple frameworks.
 - Local document, image, video and audio import into the app's Documents/NovaLibrary folder.
 - Share imported files and export supported images/videos to the iOS Photos library.
@@ -18,11 +20,18 @@ The app sends an HTTPS POST request with JSON:
 ```json
 {
   "message": "User message",
+  "model": "nova-standard",
   "conversation": [
     { "role": "user", "text": "Hello", "createdAt": "2026-01-01T00:00:00Z" }
   ]
 }
 ```
+
+Supported model identifiers:
+
+- `nova-standard`
+- `nova-astra`
+- `nova-astra-ultra`
 
 The backend must return:
 
@@ -30,7 +39,11 @@ The backend must return:
 { "reply": "Assistant response" }
 ```
 
-Configure the endpoint in Nova AI > Settings. Keep provider credentials on the server; never commit secrets to this public repository. This repository does not include or host an AI model/backend, so online AI replies will not work until a compatible HTTPS service is deployed.
+Configure the endpoint in Nova AI > Settings. Keep provider credentials on the server; never commit secrets to this public repository. This repository does not include or host an AI model/backend, so online AI replies will not work until a compatible HTTPS service is deployed. The backend must map the model identifier to an actual model; changing the display name alone does not increase model capability.
+
+## Free-use policy
+
+The app contains no subscription or in-app paywall for any of the three model tiers, and is designed for access without a time-based expiry. Continuous online availability and unlimited compute cannot be guaranteed by the client app; those depend on the deployed backend, provider terms, capacity and operating costs.
 
 ## Voice notes
 
