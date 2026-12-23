@@ -1,24 +1,46 @@
 # Nova AI
 
-Nova AI is an iOS SwiftUI assistant starter project for iOS 16 and later. It includes a text-chat interface, on-device speech recognition, Apple text-to-speech, and a local file-import interface.
+Nova AI is a SwiftUI iOS application project for iOS 16 and later.
+
+## Included functionality
+
+- Persistent text conversation history on the device.
+- HTTPS AI backend client with endpoint configured in Settings.
+- Speech recognition and system text-to-speech using Apple frameworks.
+- Local document, image, video and audio import into the app's Documents/NovaLibrary folder.
+- Share imported files and export supported images/videos to the iOS Photos library.
+- Unsigned IPA build workflow using macOS GitHub Actions.
+
+## AI backend contract
+
+The app sends an HTTPS POST request with JSON:
+
+```json
+{
+  "message": "User message",
+  "conversation": [
+    { "role": "user", "text": "Hello", "createdAt": "2026-01-01T00:00:00Z" }
+  ]
+}
+```
+
+The backend must return:
+
+```json
+{ "reply": "Assistant response" }
+```
+
+Configure the endpoint in Nova AI > Settings. Keep provider credentials on the server; never commit secrets to this public repository. This repository does not include or host an AI model/backend, so online AI replies will not work until a compatible HTTPS service is deployed.
+
+## Voice notes
+
+Speech recognition and speech synthesis use voices available from iOS. A named third-party voice such as Adam requires a separately licensed provider and a secure backend integration; it is not included in this source.
 
 ## Build
 
-1. Open this repository on GitHub.
-2. Select Actions, then Nova AI iOS Build, then Run workflow.
-3. Download the NovaAI-unsigned-IPA artifact after a successful run.
-4. Sign the unsigned IPA with a compatible signing tool before installing it.
+Run the **Nova AI iOS Build** workflow in GitHub Actions. It generates an Xcode project with XcodeGen, compiles for iOS using Apple's SDK on macOS, packages an unsigned IPA and uploads it as an artifact. Sign the IPA before installing it on a device.
 
-## Implementation notes
-
-- The chat UI calls an HTTPS backend. It does not generate canned AI replies. Configure NOVA_AI_ENDPOINT in the app build settings and implement an endpoint accepting a JSON message and conversation, returning a JSON reply.
-- Never put provider API keys in public app source. Keep credentials on the backend.
-- Voice uses Apple's Speech and AVFoundation frameworks. Available voices depend on the voices installed on the iPhone. Adam is not an Apple system voice by default; it requires a separate licensed voice provider and secure backend integration.
-- The Library currently imports and lists local file names. Persistent file management, media playback, and export-to-Photos are not implemented yet.
-- GitHub Actions uses macOS 15 and Xcode to compile and package the unsigned app. Uploading source code does not itself mean an IPA has been built.
-
-## Project
-
+- Display name: Nova AI
+- Repository/project name: Onikatvv2
 - Bundle ID: com.novaai.assistant
 - Minimum iOS: 16.0
-- Starter version: 1.0.0
