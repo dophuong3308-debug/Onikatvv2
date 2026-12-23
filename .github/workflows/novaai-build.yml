@@ -25,7 +25,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project NovaAI.xcodeproj \
+            -project Onikatvv2.xcodeproj \
             -scheme NovaAI \
             -sdk iphoneos \
             -configuration Release \
