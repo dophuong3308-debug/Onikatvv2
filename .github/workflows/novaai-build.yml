@@ -9,6 +9,10 @@ on:
       - "project.yml"
       - ".github/workflows/novaai-build.yml"
 
+concurrency:
+  group: novaai-ios-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
