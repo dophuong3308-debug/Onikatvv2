@@ -19,7 +19,11 @@ final class SpeechService: ObservableObject {
                 continuation.resume(returning: status == .authorized)
             }
         }
-        let micOK = await AVAudioApplication.requestRecordPermission()
+        let micOK = await withCheckedContinuation { continuation in
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                continuation.resume(returning: granted)
+            }
+        }
         if !speechOK || !micOK {
             authorizationMessage = "Enable Speech Recognition and Microphone access in Settings."
         }
