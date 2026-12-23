@@ -1,0 +1,49 @@
+name: Nova AI iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "NovaAI/**"
+      - "project.yml"
+      - ".github/workflows/novaai-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build unsigned iOS app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project NovaAI.xcodeproj \
+            -scheme NovaAI \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build.log
+      - name: Package unsigned IPA
+        run: |
+          test -d build/Build/Products/Release-iphoneos/NovaAI.app
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/NovaAI.app Payload/
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload NovaAI_UNSIGNED.ipa
+          unzip -t NovaAI_UNSIGNED.ipa
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaAI-unsigned-IPA
+          path: NovaAI_UNSIGNED.ipa
+          if-no-files-found: error
+          retention-days: 30

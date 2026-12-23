@@ -1,0 +1,30 @@
+name: NovaAI
+options:
+  bundleIdPrefix: com.novaai
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  NovaAI:
+    type: application
+    platform: iOS
+    sources:
+      - path: NovaAI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.novaai.assistant
+        PRODUCT_NAME: NovaAI
+        INFOPLIST_KEY_CFBundleDisplayName: Nova AI
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Nova AI needs access to select media.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Nova AI can export media to Photos when you request it.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Nova AI uses the microphone for voice chat.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Nova AI converts your speech to text for voice chat.
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+    scheme:
+      testTargets: []
