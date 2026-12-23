@@ -24,6 +24,7 @@ final class AIService {
     private struct RequestBody: Encodable {
         let message: String
         let conversation: [ChatMessage]
+        let model: String
     }
 
     private struct ResponseBody: Decodable {
@@ -31,7 +32,8 @@ final class AIService {
     }
 
     func send(_ text: String, history: [ChatMessage]) async throws -> String {
-        let raw = UserDefaults.standard.string(forKey: "nova.ai.endpoint")?
+        let defaults = UserDefaults.standard
+        let raw = defaults.string(forKey: "nova.ai.endpoint")?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard let endpoint = URL(string: raw),
               endpoint.scheme?.lowercased() == "https",
@@ -39,12 +41,13 @@ final class AIService {
             throw AIServiceError.backendNotConfigured
         }
 
+        let model = defaults.string(forKey: "nova.ai.model") ?? AIModelTier.standard.rawValue
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 60
         request.httpBody = try JSONEncoder().encode(
-            RequestBody(message: text, conversation: history)
+            RequestBody(message: text, conversation: history, model: model)
         )
 
         let (data, response) = try await URLSession.shared.data(for: request)
