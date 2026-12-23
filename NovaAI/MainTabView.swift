@@ -20,16 +20,40 @@ struct SettingsView: View {
     @AppStorage("nova.voice.rate") private var speechRate = 0.5
     @AppStorage("nova.language") private var language = "System"
     @AppStorage("nova.ai.endpoint") private var endpoint = ""
+    @AppStorage("nova.ai.model") private var selectedModel = AIModelTier.standard.rawValue
+
+    private var currentModel: AIModelTier {
+        AIModelTier(rawValue: selectedModel) ?? .standard
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Picker("Mô hình AI", selection: $selectedModel) {
+                        ForEach(AIModelTier.allCases) { model in
+                            Text(model.displayName).tag(model.rawValue)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(currentModel.displayName).font(.headline)
+                        Text(currentModel.detail)
+                            .font(.footnote).foregroundStyle(.secondary)
+                        Label("Miễn phí trong ứng dụng · Không thuê bao", systemImage: "checkmark.seal.fill")
+                            .font(.footnote).foregroundStyle(.green)
+                    }.padding(.vertical, 4)
+                } header: {
+                    Text("Chọn mô hình")
+                } footer: {
+                    Text("Cả ba cấp đều mở khóa trong ứng dụng Nova AI. Chất lượng và tốc độ thực tế phụ thuộc mô hình mà máy chủ AI kết nối.")
+                }
+
                 Section("Kết nối AI") {
                     TextField("Địa chỉ API HTTPS", text: $endpoint)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    Text("Máy chủ cần nhận JSON gồm message và conversation, sau đó trả về JSON có trường reply. Không nhập API key bí mật vào ứng dụng.")
+                    Text("Máy chủ cần nhận JSON gồm message, conversation và model, sau đó trả về JSON có trường reply. Không nhập API key bí mật vào ứng dụng.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Giọng đọc") {
@@ -43,8 +67,13 @@ struct SettingsView: View {
                         Slider(value: $speechRate, in: 0.35...0.65)
                     }
                 }
+                Section("Chính sách sử dụng") {
+                    Label("Không có gói trả phí hoặc khóa mô hình trong ứng dụng", systemImage: "infinity")
+                    Text("Nova AI không giới hạn thời gian truy cập theo thiết kế. Dịch vụ trực tuyến vẫn phụ thuộc khả năng hoạt động, chính sách và tài nguyên của máy chủ được cấu hình.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 Section("Thông tin") {
-                    LabeledContent("Phiên bản", value: "1.1.0")
+                    LabeledContent("Phiên bản", value: "0.2.0 Preview")
                     Text("Nova AI dùng dịch vụ nhận diện và đọc giọng nói của iOS. Tính năng AI trực tuyến cần máy chủ tương thích được cấu hình.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
