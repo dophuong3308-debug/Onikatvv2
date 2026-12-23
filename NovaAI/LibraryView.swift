@@ -1,30 +1,172 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import Photos
+import UIKit
 
 struct LibraryView: View {
     @State private var showImporter = false
-    @State private var selectedNames: [String] = []
+    @State private var files: [URL] = []
+    @State private var message: String?
+    @State private var isWorking = false
+
+    private var libraryFolder: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("NovaLibrary", isDirectory: true)
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 18) {
-                Image(systemName: "folder.badge.plus").font(.system(size: 54)).foregroundStyle(.cyan)
-                Text("Your library").font(.title2.bold())
-                Text("Import documents into this app. This starter currently lists selected file names; persistent file management is still in development.")
-                    .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                Button { showImporter = true } label: {
-                    Label("Import files", systemImage: "plus").padding()
-                        .frame(maxWidth: .infinity).background(Color.cyan)
-                        .foregroundStyle(.black).clipShape(RoundedRectangle(cornerRadius: 14))
-                }.padding(.horizontal)
-                List(selectedNames, id: \.self) { name in Label(name, systemImage: "doc") }
-                    .listStyle(.plain)
+            Group {
+                if files.isEmpty {
+                    ContentUnavailableView(
+                        "Thư viện đang trống",
+                        systemImage: "folder.badge.plus",
+                        description: Text("Nhập ảnh, video hoặc tài liệu để lưu trong ứng dụng.")
+                    )
+                } else {
+                    List {
+                        ForEach(files, id: \.lastPathComponent) { url in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Label(url.lastPathComponent, systemImage: iconName(for: url))
+                                    .lineLimit(2)
+                                HStack {
+                                    ShareLink(item: url) {
+                                        Label("Chia sẻ", systemImage: "square.and.arrow.up")
+                                    }
+                                    if isPhotoOrVideo(url) {
+                                        Button {
+                                            saveToPhotos(url)
+                                        } label: {
+                                            Label("Lưu vào Ảnh", systemImage: "photo.badge.arrow.down")
+                                        }
+                                        .disabled(isWorking)
+                                    }
+                                    Spacer()
+                                    Button(role: .destructive) {
+                                        delete(url)
+                                    } label: {
+                                        Image(systemName: "trash")
+                                    }
+                                }
+                                .font(.caption)
+                            }.padding(.vertical, 5)
+                        }
+                    }
+                }
             }
-            .padding(.top, 24)
-            .navigationTitle("Library")
-            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-                if case .success(let urls) = result {
-                    selectedNames.append(contentsOf: urls.map(\.lastPathComponent))
+            .navigationTitle("Thư viện")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showImporter = true
+                    } label: {
+                        Label("Thêm", systemImage: "plus")
+                    }
+                }
+            }
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [.image, .movie, .audio, .pdf, .text, .data],
+                allowsMultipleSelection: true,
+                onCompletion: importFiles
+            )
+            .onAppear(perform: refresh)
+            .alert("Nova AI", isPresented: Binding(
+                get: { message != nil },
+                set: { if !$0 { message = nil } }
+            )) {
+                Button("OK") { message = nil }
+            } message: {
+                Text(message ?? "")
+            }
+        }
+    }
+
+    private func refresh() {
+        do {
+            try FileManager.default.createDirectory(at: libraryFolder, withIntermediateDirectories: true)
+            files = try FileManager.default.contentsOfDirectory(
+                at: libraryFolder,
+                includingPropertiesForKeys: [.isRegularFileKey],
+                options: [.skipsHiddenFiles]
+            ).sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        } catch {
+            message = "Không thể mở thư viện: \(error.localizedDescription)"
+        }
+    }
+
+    private func importFiles(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            try FileManager.default.createDirectory(at: libraryFolder, withIntermediateDirectories: true)
+            for source in urls {
+                let access = source.startAccessingSecurityScopedResource()
+                defer { if access { source.stopAccessingSecurityScopedResource() } }
+                let destination = uniqueDestination(for: source.lastPathComponent)
+                try FileManager.default.copyItem(at: source, to: destination)
+            }
+            refresh()
+        } catch {
+            message = "Nhập tệp thất bại: \(error.localizedDescription)"
+        }
+    }
+
+    private func uniqueDestination(for name: String) -> URL {
+        let base = (name as NSString).deletingPathExtension
+        let ext = (name as NSString).pathExtension
+        var candidate = libraryFolder.appendingPathComponent(name)
+        var index = 1
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            let newName = ext.isEmpty ? "\(base)-\(index)" : "\(base)-\(index).\(ext)"
+            candidate = libraryFolder.appendingPathComponent(newName)
+            index += 1
+        }
+        return candidate
+    }
+
+    private func delete(_ url: URL) {
+        do {
+            try FileManager.default.removeItem(at: url)
+            refresh()
+        } catch {
+            message = "Không thể xóa tệp: \(error.localizedDescription)"
+        }
+    }
+
+    private func isPhotoOrVideo(_ url: URL) -> Bool {
+        let type = UTType(filenameExtension: url.pathExtension)
+        return type?.conforms(to: .image) == true || type?.conforms(to: .movie) == true
+    }
+
+    private func iconName(for url: URL) -> String {
+        let type = UTType(filenameExtension: url.pathExtension)
+        if type?.conforms(to: .image) == true { return "photo" }
+        if type?.conforms(to: .movie) == true { return "video" }
+        if type?.conforms(to: .audio) == true { return "music.note" }
+        return "doc"
+    }
+
+    private func saveToPhotos(_ url: URL) {
+        isWorking = true
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async {
+                    isWorking = false
+                    message = "Bạn chưa cấp quyền thêm nội dung vào Ảnh."
+                }
+                return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                let type = UTType(filenameExtension: url.pathExtension)
+                if type?.conforms(to: .movie) == true {
+                    PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+                } else if let image = UIImage(contentsOfFile: url.path) {
+                    PHAssetChangeRequest.creationRequestForAsset(from: image)
+                }
+            }) { success, error in
+                DispatchQueue.main.async {
+                    isWorking = false
+                    message = success ? "Đã lưu vào ứng dụng Ảnh." : (error?.localizedDescription ?? "Không thể lưu nội dung.")
                 }
             }
         }
