@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: nova-ai-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NOVA_CLIENT_TOKEN
+        sync: false
