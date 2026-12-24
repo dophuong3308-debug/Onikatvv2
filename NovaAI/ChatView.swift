@@ -9,57 +9,74 @@ struct ChatView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 12) {
-                            if messages.isEmpty {
-                                EmptyChatView().padding(.top, 70)
-                            }
-                            ForEach(messages) { message in
-                                HStack {
-                                    if message.role == .user { Spacer(minLength: 44) }
-                                    Text(message.text)
-                                        .textSelection(.enabled)
-                                        .padding(12)
-                                        .background(message.role == .user ? Color.cyan.opacity(0.22) : Color.gray.opacity(0.16))
-                                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                                    if message.role == .assistant { Spacer(minLength: 44) }
+            GeometryReader { geometry in
+                VStack(spacing: 0) {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 16) {
+                                if messages.isEmpty {
+                                    EmptyChatView().padding(.top, 48)
                                 }
-                                .id(message.id)
+                                ForEach(messages) { message in
+                                    HStack(alignment: .bottom) {
+                                        if message.role == .user { Spacer(minLength: 16) }
+                                        Text(message.text)
+                                            .font(.system(size: 19))
+                                            .lineSpacing(4)
+                                            .textSelection(.enabled)
+                                            .padding(.horizontal, 17)
+                                            .padding(.vertical, 15)
+                                            .frame(maxWidth: min(geometry.size.width * 0.88, 620), alignment: message.role == .user ? .trailing : .leading)
+                                            .background(message.role == .user ? Color.cyan.opacity(0.24) : Color.gray.opacity(0.18))
+                                            .clipShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
+                                        if message.role == .assistant { Spacer(minLength: 16) }
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .id(message.id)
+                                }
+                                if isSending {
+                                    HStack(spacing: 10) {
+                                        ProgressView()
+                                        Text("Nova AI đang xử lý…").font(.system(size: 16)).foregroundStyle(.secondary)
+                                    }.padding(.horizontal, 16)
+                                }
                             }
-                            if isSending {
-                                HStack(spacing: 8) {
-                                    ProgressView()
-                                    Text("Nova AI đang xử lý…").font(.footnote).foregroundStyle(.secondary)
-                                }.padding(.horizontal)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 18)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .onChange(of: messages.count) { _ in
+                            if let last = messages.last {
+                                withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
                             }
-                        }.padding()
-                    }
-                    .onChange(of: messages.count) { _ in
-                        if let last = messages.last {
-                            withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
                         }
                     }
-                }
-                if let errorText {
-                    Text(errorText).font(.footnote).foregroundStyle(.orange).padding(.horizontal)
-                }
-                HStack(spacing: 10) {
-                    TextField("Nhắn tin với Nova AI…", text: $draft, axis: .vertical)
-                        .lineLimit(1...4).padding(11)
-                        .background(Color.gray.opacity(0.12))
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .onSubmit(send)
-                    Button(action: send) {
-                        Image(systemName: "arrow.up").font(.headline)
-                            .frame(width: 44, height: 44)
-                            .background(Color.cyan).foregroundStyle(.black).clipShape(Circle())
+                    if let errorText {
+                        Text(errorText).font(.system(size: 15, weight: .medium)).foregroundStyle(.orange)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 18).padding(.vertical, 8)
                     }
-                    .disabled(isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }.padding()
+                    HStack(alignment: .bottom, spacing: 12) {
+                        TextField("Nhắn tin với Nova AI…", text: $draft, axis: .vertical)
+                            .font(.system(size: 18)).lineLimit(1...5)
+                            .padding(.horizontal, 16).padding(.vertical, 14)
+                            .background(Color.gray.opacity(0.14))
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .onSubmit(send)
+                        Button(action: send) {
+                            Image(systemName: "arrow.up").font(.system(size: 20, weight: .bold))
+                                .frame(width: 52, height: 52).background(Color.cyan)
+                                .foregroundStyle(.black).clipShape(Circle())
+                        }
+                        .disabled(isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(.ultraThinMaterial)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle("Nova AI")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
@@ -108,11 +125,13 @@ struct ChatView: View {
 
 private struct EmptyChatView: View {
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "sparkles").font(.system(size: 42)).foregroundStyle(.cyan)
-            Text("Xin chào! Mình là Nova AI.").font(.title3.bold())
+        VStack(spacing: 16) {
+            Image(systemName: "sparkles").font(.system(size: 54)).foregroundStyle(.cyan)
+            Text("Xin chào! Mình là Nova AI.").font(.system(size: 25, weight: .bold))
             Text("Nhập câu hỏi để bắt đầu. Cần cấu hình máy chủ AI HTTPS trong Cài đặt để nhận câu trả lời trực tuyến.")
-                .multilineTextAlignment(.center).foregroundStyle(.secondary)
-        }.frame(maxWidth: .infinity).padding()
+                .font(.system(size: 17)).multilineTextAlignment(.center)
+                .foregroundStyle(.secondary).lineSpacing(4)
+        }
+        .frame(maxWidth: .infinity).padding(.horizontal, 22).padding(.vertical, 18)
     }
 }
