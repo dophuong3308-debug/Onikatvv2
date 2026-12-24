@@ -70,6 +70,12 @@ jobs:
           target_commitish: main
           prerelease: true
           generate_release_notes: true
+          body: |
+            ![Nova AI app icon](https://raw.githubusercontent.com/dophuong3308-debug/Onikatvv2/main/assets/nova-ai-app-icon.svg)
+
+            **Nova AI — unsigned iOS IPA**
+
+            Download `NovaAI_UNSIGNED.ipa` from the release assets. Sign it with your own valid certificate and provisioning profile before installation.
           files: NovaAI_UNSIGNED.ipa
 
 # Checkout uses SHA-256-aware Git initialization for this repository.
