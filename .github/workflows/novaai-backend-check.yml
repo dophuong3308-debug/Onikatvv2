@@ -1,0 +1,43 @@
+name: Nova AI Backend Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/novaai-backend-check.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/novaai-backend-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check backend syntax
+        run: node --check backend/server.mjs
+      - name: Verify backend starts and health endpoint responds
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=8787 node backend/server.mjs > /tmp/nova-backend.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8787/health > /tmp/nova-health.json; then
+              break
+            fi
+            sleep 1
+          done
+          node -e 'const fs=require("fs"); const x=JSON.parse(fs.readFileSync("/tmp/nova-health.json","utf8")); if(x.status!=="ok" || x.service!=="nova-ai-backend") process.exit(1); console.log(x)'
