@@ -6,7 +6,8 @@ on:
     paths:
       - "NovaAI/**"
       - "project.yml"
-      - ".github/workflows/novaai-build-macos-15.yml"
+      - ".github/workflows/novaai-build-macos15.yml"
+      - "scripts/**"
 
 permissions:
   contents: read
@@ -18,9 +19,11 @@ concurrency:
 jobs:
   build:
     runs-on: macos-15
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: main
       - name: Show toolchain
