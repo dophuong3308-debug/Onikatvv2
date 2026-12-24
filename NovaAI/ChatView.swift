@@ -13,23 +13,24 @@ struct ChatView: View {
                 VStack(spacing: 0) {
                     ScrollViewReader { proxy in
                         ScrollView {
-                            LazyVStack(alignment: .leading, spacing: 16) {
+                            LazyVStack(alignment: .leading, spacing: 14) {
                                 if messages.isEmpty {
-                                    EmptyChatView().padding(.top, 48)
+                                    EmptyChatView()
+                                        .frame(minHeight: max(geometry.size.height * 0.58, 360))
                                 }
                                 ForEach(messages) { message in
                                     HStack(alignment: .bottom) {
-                                        if message.role == .user { Spacer(minLength: 16) }
+                                        if message.role == .user { Spacer(minLength: 4) }
                                         Text(message.text)
                                             .font(.system(size: 21))
-                                            .lineSpacing(4)
+                                            .lineSpacing(5)
                                             .textSelection(.enabled)
-                                            .padding(.horizontal, 19)
-                                            .padding(.vertical, 17)
-                                            .frame(maxWidth: min(geometry.size.width * 0.96, 760), alignment: message.role == .user ? .trailing : .leading)
-                                            .background(message.role == .user ? Color.cyan.opacity(0.24) : Color.gray.opacity(0.18))
-                                            .clipShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
-                                        if message.role == .assistant { Spacer(minLength: 16) }
+                                            .padding(.horizontal, 18)
+                                            .padding(.vertical, 16)
+                                            .frame(maxWidth: .infinity, alignment: message.role == .user ? .trailing : .leading)
+                                            .background(message.role == .user ? Color.cyan.opacity(0.22) : Color(uiColor: .secondarySystemBackground))
+                                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                        if message.role == .assistant { Spacer(minLength: 4) }
                                     }
                                     .frame(maxWidth: .infinity)
                                     .id(message.id)
@@ -37,12 +38,15 @@ struct ChatView: View {
                                 if isSending {
                                     HStack(spacing: 10) {
                                         ProgressView()
-                                        Text("Nova AI đang xử lý…").font(.system(size: 16)).foregroundStyle(.secondary)
-                                    }.padding(.horizontal, 16)
+                                        Text("Nova AI đang xử lý…")
+                                            .font(.system(size: 17))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.horizontal, 10)
                                 }
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 18)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 14)
                             .frame(maxWidth: .infinity)
                         }
                         .onChange(of: messages.count) { _ in
@@ -52,25 +56,35 @@ struct ChatView: View {
                         }
                     }
                     if let errorText {
-                        Text(errorText).font(.system(size: 15, weight: .medium)).foregroundStyle(.orange)
+                        Text(errorText)
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.orange)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 18).padding(.vertical, 8)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
                     }
-                    HStack(alignment: .bottom, spacing: 12) {
+                    HStack(alignment: .bottom, spacing: 10) {
                         TextField("Nhắn tin với Nova AI…", text: $draft, axis: .vertical)
-                            .font(.system(size: 20)).lineLimit(1...6)
-                            .padding(.horizontal, 16).padding(.vertical, 14)
-                            .background(Color.gray.opacity(0.14))
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .font(.system(size: 20))
+                            .lineLimit(1...6)
+                            .padding(.horizontal, 17)
+                            .padding(.vertical, 16)
+                            .frame(minHeight: 60)
+                            .background(Color(uiColor: .secondarySystemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .onSubmit(send)
                         Button(action: send) {
-                            Image(systemName: "arrow.up").font(.system(size: 20, weight: .bold))
-                                .frame(width: 58, height: 58).background(Color.cyan)
-                                .foregroundStyle(.black).clipShape(Circle())
+                            Image(systemName: "arrow.up")
+                                .font(.system(size: 21, weight: .bold))
+                                .frame(width: 60, height: 60)
+                                .background(Color.cyan)
+                                .foregroundStyle(.black)
+                                .clipShape(Circle())
                         }
                         .disabled(isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 14)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 10)
                     .background(.ultraThinMaterial)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -79,11 +93,11 @@ struct ChatView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
+                    Button {
                         messages.removeAll()
                         errorText = nil
                         persist()
-                    }) {
+                    } label: {
                         Label("Cuộc trò chuyện mới", systemImage: "square.and.pencil")
                     }
                 }
@@ -125,13 +139,18 @@ struct ChatView: View {
 
 private struct EmptyChatView: View {
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "sparkles").font(.system(size: 54)).foregroundStyle(.cyan)
-            Text("Xin chào! Mình là Nova AI.").font(.system(size: 25, weight: .bold))
-            Text("Nhập câu hỏi để bắt đầu. Cần cấu hình máy chủ AI HTTPS trong Cài đặt để nhận câu trả lời trực tuyến.")
-                .font(.system(size: 17)).multilineTextAlignment(.center)
-                .foregroundStyle(.secondary).lineSpacing(4)
+        VStack(spacing: 18) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 64, weight: .medium))
+                .foregroundStyle(.cyan)
+            Text("Xin chào! Mình là Nova AI.")
+                .font(.system(size: 27, weight: .bold))
+            Text("Hãy nhập câu hỏi để bắt đầu trò chuyện.")
+                .font(.system(size: 18))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity).padding(.horizontal, 22).padding(.vertical, 18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 24)
     }
 }
