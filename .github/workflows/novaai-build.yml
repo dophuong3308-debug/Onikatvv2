@@ -17,6 +17,8 @@ jobs:
   build:
     runs-on: macos-15
     steps:
+      - name: Configure Git object format for repository
+        run: git config --global init.defaultObjectFormat sha256
       - name: Checkout
         uses: actions/checkout@v4
         with:
