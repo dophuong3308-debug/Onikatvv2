@@ -19,6 +19,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.novaai.assistant
         PRODUCT_NAME: NovaAI
+        INFOPLIST_KEY_CFBundleShortVersionString: "1.4.7"
+        INFOPLIST_KEY_CFBundleVersion: "147"
         INFOPLIST_KEY_CFBundleDisplayName: Nova AI
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Nova AI needs access to select media.
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Nova AI can export media to Photos when you request it.
