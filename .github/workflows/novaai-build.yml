@@ -9,6 +9,9 @@ on:
       - "project.yml"
       - ".github/workflows/novaai-build.yml"
 
+permissions:
+  contents: write
+
 concurrency:
   group: novaai-ios-build
   cancel-in-progress: false
@@ -55,3 +58,13 @@ jobs:
           path: NovaAI_UNSIGNED.ipa
           if-no-files-found: error
           retention-days: 30
+      - name: Publish official GitHub release
+        if: success() && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: novaai-build-${{ github.run_number }}
+          name: Nova AI – Build ${{ github.run_number }}
+          target_commitish: main
+          prerelease: true
+          generate_release_notes: true
+          files: NovaAI_UNSIGNED.ipa
