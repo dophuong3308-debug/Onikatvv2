@@ -186,6 +186,14 @@ async function handleChat(req, res) {
   const message = typeof body.message === "string" ? body.message.trim() : "";
   if (!message || message.length > 12_000) return json(res, 400, { error: "message is required and must be at most 12000 characters." });
 
+  const hasOpenAI = Boolean(process.env.OPENAI_API_KEY);
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+  if (!hasOpenAI && !hasGemini) {
+    return json(res, 503, {
+      error: "Nova AI chưa được cấu hình nhà cung cấp AI. Cần thêm OPENAI_API_KEY hoặc GEMINI_API_KEY trong Render Environment."
+    });
+  }
+
   const tier = tiers[body.model] ? body.model : "nova-standard";
   const config = tiers[tier];
   const history = cleanHistory(body.conversation, message);
