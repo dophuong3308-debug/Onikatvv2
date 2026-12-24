@@ -53,7 +53,7 @@ struct SettingsView: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    Text("Máy chủ cần nhận JSON gồm message, conversation và model, sau đó trả về JSON có trường reply. Không nhập API key bí mật vào ứng dụng.")
+                    Text("Nhập địa chỉ HTTPS đầy đủ kết thúc bằng /chat, ví dụ https://ten-may-chu.onrender.com/chat. Máy chủ nhận JSON gồm message, conversation và model, rồi trả về JSON có trường reply. Không nhập API key bí mật vào ứng dụng.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Giọng đọc") {
