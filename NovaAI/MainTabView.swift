@@ -26,6 +26,13 @@ struct SettingsView: View {
         AIModelTier(rawValue: selectedModel) ?? .standard
     }
 
+    private var appVersionLabel: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = info["CFBundleShortVersionString"] as? String ?? "1.4.7"
+        let build = info["CFBundleVersion"] as? String ?? "147"
+        return "\(version) · Build \(build)"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -73,7 +80,7 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Thông tin") {
-                    LabeledContent("Phiên bản", value: "1.4.7 · Build 147")
+                    LabeledContent("Phiên bản", value: appVersionLabel)
                     Text("Nova AI dùng dịch vụ nhận diện và đọc giọng nói của iOS. Tính năng AI trực tuyến cần máy chủ tương thích được cấu hình.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
