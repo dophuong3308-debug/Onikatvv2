@@ -8,6 +8,7 @@ final class SpeechService: ObservableObject {
     @Published var transcript = ""
     @Published var isListening = false
     @Published var authorizationMessage: String?
+    var onFinalTranscript: ((String) -> Void)?
 
     private let engine = AVAudioEngine()
     private let synthesizer = AVSpeechSynthesizer()
@@ -26,7 +27,7 @@ final class SpeechService: ObservableObject {
             }
         }
         if !speechOK || !micOK {
-            authorizationMessage = "Enable Speech Recognition and Microphone access in Settings."
+            authorizationMessage = "Hãy cấp quyền Nhận dạng giọng nói và Micro trong Cài đặt iPhone."
         }
         return speechOK && micOK
     }
@@ -36,7 +37,7 @@ final class SpeechService: ObservableObject {
         stopListening()
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier)),
               recognizer.isAvailable else {
-            authorizationMessage = "Speech recognition is currently unavailable."
+            authorizationMessage = "Nhận dạng giọng nói hiện chưa khả dụng."
             return
         }
         transcript = ""
@@ -53,8 +54,15 @@ final class SpeechService: ObservableObject {
             isListening = true
             task = recognizer.recognitionTask(with: audioRequest) { [weak self] result, error in
                 Task { @MainActor in
-                    if let result { self?.transcript = result.bestTranscription.formattedString }
-                    if error != nil { self?.stopListening() }
+                    guard let self else { return }
+                    if let result {
+                        self.transcript = result.bestTranscription.formattedString
+                        if result.isFinal {
+                            let finalText = result.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
+                            self.onFinalTranscript?(finalText)
+                        }
+                    }
+                    if error != nil { self.stopListening() }
                 }
             }
         } catch {
@@ -80,5 +88,9 @@ final class SpeechService: ObservableObject {
             utterance.voice = voice
         }
         synthesizer.speak(utterance)
+    }
+
+    func stopSpeaking() {
+        synthesizer.stopSpeaking(at: .immediate)
     }
 }
