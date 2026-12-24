@@ -30,6 +30,8 @@ jobs:
         run: xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Generate Nova AI app icon
+        run: swift scripts/generate-nova-icon.swift NovaAI/Assets.xcassets/AppIcon.appiconset/AppIcon.png
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build unsigned iOS app
