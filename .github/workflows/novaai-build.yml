@@ -68,3 +68,5 @@ jobs:
           prerelease: true
           generate_release_notes: true
           files: NovaAI_UNSIGNED.ipa
+
+# Trigger a fresh verification build for the unsigned Nova AI IPA.
