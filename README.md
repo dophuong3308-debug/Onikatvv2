@@ -2,7 +2,7 @@
 
 Nova AI is a SwiftUI iOS application project for iOS 16 and later.
 
-## Included functionality
+## App version\n\n- Version: **1.4.7**\n- Build: **147**\n\n## Included functionality
 
 - Persistent text conversation history on the device.
 - Three selectable AI tiers: Nova Standard, Nova Astra and Nova Astra Ultra.
