@@ -8,6 +8,7 @@ on:
       - "NovaAI/**"
       - "project.yml"
       - ".github/workflows/novaai-build.yml"
+      - "scripts/**"
 
 permissions:
   contents: write
