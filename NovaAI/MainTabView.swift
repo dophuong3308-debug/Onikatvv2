@@ -49,7 +49,7 @@ struct SettingsView: View {
                 }
 
                 Section("Kết nối AI") {
-                    TextField("Địa chỉ API HTTPS", text: $endpoint)
+                    TextField("https://ten-may-chu.onrender.com/chat", text: $endpoint)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -73,7 +73,7 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Thông tin") {
-                    LabeledContent("Phiên bản", value: "0.2.0 Preview")
+                    LabeledContent("Phiên bản", value: "1.4.7")
                     Text("Nova AI dùng dịch vụ nhận diện và đọc giọng nói của iOS. Tính năng AI trực tuyến cần máy chủ tương thích được cấu hình.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
