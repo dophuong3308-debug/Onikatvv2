@@ -21,12 +21,12 @@ struct ChatView: View {
                                     HStack(alignment: .bottom) {
                                         if message.role == .user { Spacer(minLength: 16) }
                                         Text(message.text)
-                                            .font(.system(size: 19))
+                                            .font(.system(size: 21))
                                             .lineSpacing(4)
                                             .textSelection(.enabled)
-                                            .padding(.horizontal, 17)
-                                            .padding(.vertical, 15)
-                                            .frame(maxWidth: min(geometry.size.width * 0.88, 620), alignment: message.role == .user ? .trailing : .leading)
+                                            .padding(.horizontal, 19)
+                                            .padding(.vertical, 17)
+                                            .frame(maxWidth: min(geometry.size.width * 0.96, 760), alignment: message.role == .user ? .trailing : .leading)
                                             .background(message.role == .user ? Color.cyan.opacity(0.24) : Color.gray.opacity(0.18))
                                             .clipShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
                                         if message.role == .assistant { Spacer(minLength: 16) }
@@ -58,19 +58,19 @@ struct ChatView: View {
                     }
                     HStack(alignment: .bottom, spacing: 12) {
                         TextField("Nhắn tin với Nova AI…", text: $draft, axis: .vertical)
-                            .font(.system(size: 18)).lineLimit(1...5)
+                            .font(.system(size: 20)).lineLimit(1...6)
                             .padding(.horizontal, 16).padding(.vertical, 14)
                             .background(Color.gray.opacity(0.14))
                             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                             .onSubmit(send)
                         Button(action: send) {
                             Image(systemName: "arrow.up").font(.system(size: 20, weight: .bold))
-                                .frame(width: 52, height: 52).background(Color.cyan)
+                                .frame(width: 58, height: 58).background(Color.cyan)
                                 .foregroundStyle(.black).clipShape(Circle())
                         }
                         .disabled(isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .padding(.horizontal, 10).padding(.vertical, 14)
                     .background(.ultraThinMaterial)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
