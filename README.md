@@ -2,7 +2,21 @@
 
 Nova AI is a SwiftUI iOS application project for iOS 16 and later.
 
-## App version\n\n- Version: **1.4.7**\n- Build: **147**\n\n## Included functionality
+![Nova AI app icon](https://raw.githubusercontent.com/dophuong3308-debug/Onikatvv2/main/assets/nova-ai-app-icon.svg)
+
+## Direct iOS download
+
+**Nova AI — unsigned IPA, Build 32**  
+[Download NovaAI_UNSIGNED.ipa](https://github.com/dophuong3308-debug/Onikatvv2/releases/download/novaai-build-32/NovaAI_UNSIGNED.ipa) · [Open release page](https://github.com/dophuong3308-debug/Onikatvv2/releases/tag/novaai-build-32)
+
+Sign the IPA with your own valid certificate and provisioning profile before installing it.
+
+## App version
+
+- Version: **1.4.7**
+- Build: **147**
+
+## Included functionality
 
 - Persistent text conversation history on the device.
 - Three selectable AI tiers: Nova Standard, Nova Astra and Nova Astra Ultra.
