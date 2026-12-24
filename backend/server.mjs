@@ -212,7 +212,21 @@ async function handleChat(req, res) {
     }
   }
   console.error("All AI providers failed:", failures.join(" | "));
-  return json(res, 502, { error: "Nova AI is temporarily unable to reach a configured AI provider. Check server provider keys and model settings." });
+  const safeReasons = failures.map(item => {
+    const [provider, ...parts] = item.split(": ");
+    const reason = parts.join(": ");
+    let hint = "nhà cung cấp AI đang gặp lỗi";
+    if (/HTTP 401|unauthorized|invalid.*api.?key/i.test(reason)) hint = "khóa API không hợp lệ (401)";
+    else if (/HTTP 403|forbidden|permission/i.test(reason)) hint = "khóa API không có quyền truy cập (403)";
+    else if (/HTTP 404|not found/i.test(reason)) hint = "không tìm thấy model hoặc endpoint (404)";
+    else if (/HTTP 429|rate.?limit|quota|resource.?exhausted/i.test(reason)) hint = "đã chạm giới hạn hoặc hạn mức (429)";
+    else if (/not configured/i.test(reason)) hint = "chưa được cấu hình khóa API";
+    else if (/timeout|abort/i.test(reason)) hint = "hết thời gian chờ kết nối";
+    return `${provider}: ${hint}`;
+  });
+  return json(res, 502, {
+    error: `Nova AI chưa kết nối được nhà cung cấp AI. ${safeReasons.join("; ")}. Kiểm tra khóa API, quyền truy cập và tên model trong Render Environment.`
+  });
 }
 
 const server = http.createServer(async (req, res) => {
