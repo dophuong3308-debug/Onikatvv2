@@ -30,7 +30,7 @@ jobs:
           node-version: "22"
       - name: Check backend syntax
         run: node --check backend/server.mjs
-      - name: Verify backend starts and health endpoint responds
+      - name: Smoke-test health and request validation
         shell: bash
         run: |
           set -euo pipefail
@@ -44,3 +44,11 @@ jobs:
             sleep 1
           done
           node -e 'const fs=require("fs"); const x=JSON.parse(fs.readFileSync("/tmp/nova-health.json","utf8")); if(x.status!=="ok" || x.service!=="nova-ai-backend") process.exit(1); console.log(x)'
+          code=$(curl --silent --show-error -o /tmp/nova-invalid.json -w '%{http_code}' -X POST http://127.0.0.1:8787/chat -H 'Content-Type: application/json' --data '{"message":"","conversation":[],"model":"nova-standard"}')
+          test "$code" = "400"
+          code=$(curl --silent --show-error -o /tmp/nova-no-provider.json -w '%{http_code}' -X POST http://127.0.0.1:8787/chat -H 'Content-Type: application/json' --data '{"message":"smoke test","conversation":[],"model":"nova-standard"}')
+          test "$code" = "502"
+          code=$(curl --silent --show-error -o /tmp/nova-not-found.json -w '%{http_code}' http://127.0.0.1:8787/not-found)
+          test "$code" = "404"
+      - name: Build backend Docker image
+        run: docker build -f backend/Dockerfile -t nova-ai-backend:ci .
