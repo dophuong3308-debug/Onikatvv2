@@ -44,7 +44,6 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            -parallelizeTargets NO \
             build | tee build.log
       - name: Package and validate IPA
         run: |
